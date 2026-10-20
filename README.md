@@ -57,7 +57,7 @@ sorted/
 ## CLI Flags
 
 | Flag | Type | Default | Description |
-|------|------|---------|-------------|
+| ------ | ------ | --------- | ------------- |
 | `--input` | path | required | Source folder containing images |
 | `--output` | path | required | Destination folder for sorted results |
 | `--model` | path or HF id | `models/siglip2-explicit` if present, else `prithivMLmods/siglip2-x256-explicit-content` | Model source for classification |
@@ -75,7 +75,7 @@ Every label the model emits is placed into exactly one bucket, then the two buck
 **Step 1 — bucket each label.** The first rule that matches wins, and NSFW is always tested before SFW so that `nsfw` is never read as `sfw`, `unsafe` never as `safe`, and `not_safe_for_work` never as `safe_for_work`:
 
 | Order | Rule | Bucket |
-|-------|------|--------|
+| ------- | ------ | -------- |
 | 1 | Exact name `Hentai`, `Pornography`, `label_1` | NSFW |
 | 2 | Exact name `Anime Picture`, `Normal`, `label_0` | SFW |
 | 3 | Name contains `nsfw`, `unsafe`, `not safe` (any of `_`/`-`/space/no separator), `hentai`, `porn`, `adult`, `explicit`, `prohibit` | NSFW |
@@ -99,7 +99,7 @@ If a model exposes no per-label scores at all, the top label alone is bucketed b
 `sort_report.csv` contains one row per discovered image:
 
 | Column | Meaning |
-|--------|---------|
+| -------- | --------- |
 | `filename` | Source file name |
 | `category` | Final decision: `SFW`, `NSFW`, or `UNCERTAIN` |
 | `label` | Top model label |
@@ -114,7 +114,7 @@ If a run is interrupted (Ctrl+C) or aborts on an unexpected error, a partial rep
 ## Exit Codes
 
 | Code | Meaning |
-|---|---|
+| --- | --- |
 | `0` | Run completed (also returned when the input folder has no supported images) |
 | `1` | Invalid arguments, model failed to load, or the run aborted early — a partial report is written for aborted runs |
 | `130` | Interrupted with Ctrl+C — a partial report is written |
@@ -132,13 +132,16 @@ Files that stay `UNCERTAIN` are left where they are; the rest are moved up into 
 ## Model Selection
 
 Default model:
+
 - `models/siglip2-explicit` when that local folder exists, otherwise `prithivMLmods/siglip2-x256-explicit-content` is downloaded automatically from Hugging Face
 
 Alternative models to try:
+
 - `models/electrohead-vit-fetish-nsfw-detector` (transformers ViT, binary SFW/NSFW)
 - `models/caveduck-nsfw-classifier` (timm ConvNeXt checkpoint, binary SFW/NSFW) — the upstream `CaveduckAI/nsfw-classifier` repo has been removed from Hugging Face, so this backend only works with a previously downloaded local copy
 
 Note:
+
 - For the Caveduck checkpoint, this CLI loads `pytorch_model.pt` with a `timm` ConvNeXt backend. Checkpoints are loaded with `weights_only=True` for safety; if a trusted legacy checkpoint fails to load in safe mode, set `HOSHIWAKE_TRUST_CHECKPOINT=1`.
 - For Caveduck outputs, `prohibit` is treated as NSFW and `allow` as SFW.
 
@@ -165,7 +168,7 @@ python main.py --input "L:\Backup Sementara\NovelAI\want_to_sort" --output "L:\B
 Performance:
 
 | Metric | Value |
-|---|---|
+| --- | --- |
 | Total images | `2697` |
 | Time | `01:47` |
 | Throughput | `25.16 img/s` |
@@ -174,7 +177,7 @@ Performance:
 Output distribution:
 
 | Category | Count | Share |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `SFW` | `724` | `26.8%` |
 | `NSFW` | `1102` | `40.9%` |
 | `UNCERTAIN` | `871` | `32.3%` |
@@ -182,7 +185,7 @@ Output distribution:
 Manual audit findings:
 
 | Finding | Count | Rate |
-|---|---:|---:|
+| --- | ---: | ---: |
 | False NSFW (actually questionable or SFW) | `328 / 1102` | `29.8%` |
 | False SFW (actually questionable or NSFW) | `31 / 724` | `4.3%` |
 | NSFW inside `UNCERTAIN` | `187 / 871` | `21.5%` |
@@ -204,7 +207,7 @@ CI runs these on Python 3.10 and 3.12 with a CPU-only build of torch.
 ## Troubleshooting
 
 | Symptom | Cause and fix |
-|---|---|
+| --- | --- |
 | Everything lands in `UNCERTAIN` | The model's labels may fall outside the keyword rules above. Check the `all_scores` column in the report — if `sfw_score` and `nsfw_score` are both near zero, the labels are not being bucketed. Lower `--threshold`/`--margin` first, then extend `NSFW_KEYWORDS`/`SFW_KEYWORDS` in `sorter.py` if needed. |
 | The model downloads even though a local copy exists | The local folder is only used when it sits at `models/siglip2-explicit` next to `main.py`. Pass `--model /absolute/path` to be explicit; the model source is printed at startup. |
 | Rows with `status=error` | The file was readable but classification or the copy/move failed. The reason was printed as a `[WARN]` line during the run; the file is left in place. |
