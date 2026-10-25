@@ -5,7 +5,6 @@
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![HuggingFace](https://img.shields.io/badge/HuggingFace-transformers-yellow)
-[![CI](https://github.com/adenaufal/hoshiwake/actions/workflows/ci.yml/badge.svg)](https://github.com/adenaufal/hoshiwake/actions/workflows/ci.yml)
 
 > **Status: ML showcase** — this project now lives as a showcase of a local ML classification pipeline. It is **not under serious development**: no guaranteed updates, fixes, or roadmap work. Use it as a reference, fork it, or borrow the ideas — but treat it as a demo, not an actively maintained tool.
 
@@ -27,7 +26,7 @@ A local CLI tool that classifies anime images as SFW, NSFW, or UNCERTAIN and sor
 
 ```bash
 # Clone and install
-git clone https://github.com/adenaufal/hoshiwake.git
+git clone https://gitlab.com/adenaufal/hoshiwake.git
 cd hoshiwake
 pip install -r requirements.txt
 
@@ -199,7 +198,7 @@ Dependencies and checks are described in [CONTRIBUTING.md](CONTRIBUTING.md). The
 python -m unittest discover -s tests
 ```
 
-CI runs these on Python 3.10 and 3.12 with a CPU-only build of torch.
+The workflow in `.github/workflows/ci.yml` runs these on Python 3.10 and 3.12 with a CPU-only build of torch. It is a GitHub Actions workflow and does not run on GitLab.
 
 ## Troubleshooting
 
